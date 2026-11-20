@@ -9,7 +9,7 @@ import org.springframework.web.context.request.NativeWebRequest;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.method.support.ModelAndViewContainer;
 
-import java.util.Collections;
+import java.util.List;
 
 public class MockUserDetailsArgumentResolver implements HandlerMethodArgumentResolver {
 
@@ -21,19 +21,15 @@ public class MockUserDetailsArgumentResolver implements HandlerMethodArgumentRes
 
     @Override
     public boolean supportsParameter(MethodParameter parameter) {
-        return parameter.getParameterType().isAssignableFrom(UserDetails.class);
+        return UserDetails.class.equals(parameter.getParameterType());
     }
 
     @Override
     public Object resolveArgument(MethodParameter parameter, ModelAndViewContainer mavContainer,
                                   NativeWebRequest webRequest, WebDataBinderFactory binderFactory) {
-        if (isAuthenticated) {
-            User user = new User("testuser", "password", Collections.singleton(
-                    new SimpleGrantedAuthority("ROLE_USER")));
-            return new org.springframework.security.core.userdetails.User(user.getUsername(), user.getPassword(),
-                    user.getAuthorities());
+        if (!isAuthenticated) {
+            return null;
         }
-
-        return null;
+        return new User("testuser", "password", List.of(new SimpleGrantedAuthority("ROLE_USER")));
     }
 }

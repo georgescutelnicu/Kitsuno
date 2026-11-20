@@ -6,21 +6,23 @@ import com.kitsuno.entity.User;
 import com.kitsuno.service.FlashcardService;
 import com.kitsuno.service.UserService;
 import com.kitsuno.utils.SecurityUtils;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.InOrder;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
-
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -28,6 +30,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(ProfileController.class)
 public class ProfileControllerTest {
+
+    private static final String OLD_PASSWORD = "OldPassword.1";
+    private static final String NEW_PASSWORD = "NewPassword.2";
+    private static final String ENCODED_OLD_PASSWORD = "encoded-old-password";
 
     @Autowired
     private MockMvc mockMvc;
@@ -41,221 +47,199 @@ public class ProfileControllerTest {
     @MockBean
     private FlashcardService flashcardService;
 
+    private MockedStatic<SecurityUtils> securityUtils;
+    private User user;
+
+    @BeforeEach
+    public void setup() {
+        securityUtils = Mockito.mockStatic(SecurityUtils.class);
+
+        user = new User();
+        user.setId(1);
+        user.setUsername("user1");
+        user.setPassword(ENCODED_OLD_PASSWORD);
+        user.setApiKey("apikey1");
+
+        securityUtils.when(() -> SecurityUtils.getAuthenticatedUser(userService))
+                .thenReturn(Optional.of(user));
+    }
+
+    @AfterEach
+    public void tearDown() {
+        securityUtils.close();
+    }
+
+    private PasswordUpdateDTO passwordDto(String oldPassword, String newPassword, String confirmPassword) {
+        PasswordUpdateDTO dto = new PasswordUpdateDTO();
+        dto.setOldPassword(oldPassword);
+        dto.setNewPassword(newPassword);
+        dto.setConfirmPassword(confirmPassword);
+        return dto;
+    }
+
+    private UsernameUpdateDTO usernameDto(String newUsername) {
+        UsernameUpdateDTO dto = new UsernameUpdateDTO();
+        dto.setNewUsername(newUsername);
+        return dto;
+    }
+
     @Test
     public void testShowProfile() throws Exception {
-        User user = new User();
-        user.setId(1);
-
-        MockedStatic<SecurityUtils> mockedStatic = Mockito.mockStatic(SecurityUtils.class);
-        mockedStatic.when(() -> SecurityUtils.getAuthenticatedUser(userService)).thenReturn(Optional.of(user));
         when(flashcardService.countFlashcardsByUserId(user.getId())).thenReturn(5);
 
         mockMvc.perform(get("/profile").with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("profile"))
-                .andExpect(model().attributeExists("user"))
-                .andExpect(model().attributeExists("countFlashcards"))
+                .andExpect(model().attribute("user", user))
+                .andExpect(model().attribute("countFlashcards", 5))
                 .andExpect(model().attributeExists("usernameUpdateDTO"))
                 .andExpect(model().attributeExists("passwordUpdateDTO"));
-
-        mockedStatic.close();
     }
 
     @Test
     public void testUpdateUsernameSuccess() throws Exception {
-        User user = new User();
-        user.setUsername("user1");
-
-        UsernameUpdateDTO usernameUpdateDTO = new UsernameUpdateDTO();
-        usernameUpdateDTO.setNewUsername("user2");
-
-        PasswordUpdateDTO passwordUpdateDTO = new PasswordUpdateDTO();
-
-        MockedStatic<SecurityUtils> mockedStatic = Mockito.mockStatic(SecurityUtils.class);
-        mockedStatic.when(() -> SecurityUtils.getAuthenticatedUser(userService)).thenReturn(Optional.of(user));
         when(userService.findByUsername("user2")).thenReturn(Optional.empty());
 
         mockMvc.perform(post("/updateUsername")
-                        .with(SecurityMockMvcRequestPostProcessors.csrf())
-                        .flashAttr("usernameUpdateDTO", usernameUpdateDTO)
-                        .flashAttr("passwordUpdateDTO", passwordUpdateDTO))
+                        .with(csrf())
+                        .flashAttr("usernameUpdateDTO", usernameDto("user2"))
+                        .flashAttr("passwordUpdateDTO", new PasswordUpdateDTO()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/profile"))
                 .andExpect(flash().attributeExists("usernameSuccess"));
 
-        verify(userService, times(1)).updateUsernameAndRefreshAuthentication(user,
-                "user2");
-
-        mockedStatic.close();
+        verify(userService, times(1)).updateUsernameAndRefreshAuthentication(user, "user2");
     }
 
     @Test
     public void testUpdateUsernameUsernameAlreadyExists() throws Exception {
-        User user = new User();
-        user.setUsername("user1");
-
-        UsernameUpdateDTO usernameUpdateDTO = new UsernameUpdateDTO();
-        usernameUpdateDTO.setNewUsername("existingUser");
-
-        PasswordUpdateDTO passwordUpdateDTO = new PasswordUpdateDTO();
-
-
-        MockedStatic<SecurityUtils> mockedStatic = Mockito.mockStatic(SecurityUtils.class);
-        mockedStatic.when(() -> SecurityUtils.getAuthenticatedUser(userService)).thenReturn(Optional.of(user));
-
         when(userService.findByUsername("existingUser")).thenReturn(Optional.of(new User()));
 
         mockMvc.perform(post("/updateUsername")
-                        .with(SecurityMockMvcRequestPostProcessors.csrf())
-                        .flashAttr("usernameUpdateDTO", usernameUpdateDTO)
-                        .flashAttr("passwordUpdateDTO", passwordUpdateDTO))
+                        .with(csrf())
+                        .flashAttr("usernameUpdateDTO", usernameDto("existingUser"))
+                        .flashAttr("passwordUpdateDTO", new PasswordUpdateDTO()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("profile"))
                 .andExpect(model().attributeHasFieldErrors("usernameUpdateDTO", "newUsername"));
 
-        verify(userService, times(0)).updateUsernameAndRefreshAuthentication(any(), any());
+        verify(userService, never()).updateUsernameAndRefreshAuthentication(any(), any());
+    }
 
-        mockedStatic.close();
+    @ParameterizedTest
+    @ValueSource(strings = {"", "abc", "user_name", "user 1", "waytoolongusername1"})
+    public void testUpdateUsernameInvalid(String newUsername) throws Exception {
+        mockMvc.perform(post("/updateUsername")
+                        .with(csrf())
+                        .flashAttr("usernameUpdateDTO", usernameDto(newUsername))
+                        .flashAttr("passwordUpdateDTO", new PasswordUpdateDTO()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("profile"))
+                .andExpect(model().attributeHasFieldErrors("usernameUpdateDTO", "newUsername"));
+
+        verify(userService, never()).updateUsernameAndRefreshAuthentication(any(), any());
     }
 
     @Test
     public void testUpdatePasswordSuccess() throws Exception {
-        User user = new User();
-        user.setUsername("user1");
-        user.setPassword("hashedPassword.1");
-
-        PasswordUpdateDTO passwordUpdateDTO = new PasswordUpdateDTO();
-        passwordUpdateDTO.setOldPassword("hashedPassword.1");
-        passwordUpdateDTO.setNewPassword("hashedPassword.2");
-        passwordUpdateDTO.setConfirmPassword("hashedPassword.2");
-
-        UsernameUpdateDTO usernameUpdateDTO = new UsernameUpdateDTO();
-
-        MockedStatic<SecurityUtils> mockedStatic = Mockito.mockStatic(SecurityUtils.class);
-        mockedStatic.when(() -> SecurityUtils.getAuthenticatedUser(userService)).thenReturn(Optional.of(user));
-        when(passwordEncoder.matches("hashedPassword.1", user.getPassword())).thenReturn(true);
+        when(passwordEncoder.matches(OLD_PASSWORD, ENCODED_OLD_PASSWORD)).thenReturn(true);
 
         mockMvc.perform(post("/updatePassword")
-                        .with(SecurityMockMvcRequestPostProcessors.csrf())
-                        .flashAttr("passwordUpdateDTO", passwordUpdateDTO)
-                        .flashAttr("usernameUpdateDTO", usernameUpdateDTO))
+                        .with(csrf())
+                        .flashAttr("passwordUpdateDTO", passwordDto(OLD_PASSWORD, NEW_PASSWORD, NEW_PASSWORD))
+                        .flashAttr("usernameUpdateDTO", new UsernameUpdateDTO()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/profile"))
                 .andExpect(flash().attributeExists("passwordSuccess"));
 
-        verify(userService, times(1)).updatePassword(user, "hashedPassword.2");
-
-        mockedStatic.close();
+        verify(userService, times(1)).updatePassword(user, NEW_PASSWORD);
     }
 
     @Test
     public void testUpdatePasswordOldPasswordIncorrect() throws Exception {
-        User user = new User();
-        user.setUsername("user1");
-        user.setPassword("hashedPassword.1");
-
-        PasswordUpdateDTO passwordUpdateDTO = new PasswordUpdateDTO();
-        passwordUpdateDTO.setOldPassword("wrongOldPassword");
-        passwordUpdateDTO.setNewPassword("hashedPassword.2");
-        passwordUpdateDTO.setConfirmPassword("hashedPassword.2");
-
-        UsernameUpdateDTO usernameUpdateDTO = new UsernameUpdateDTO();
-
-        MockedStatic<SecurityUtils> mockedStatic = Mockito.mockStatic(SecurityUtils.class);
-        mockedStatic.when(() -> SecurityUtils.getAuthenticatedUser(userService)).thenReturn(Optional.of(user));
-        when(passwordEncoder.matches("wrongOldPassword", user.getPassword())).thenReturn(false);
+        when(passwordEncoder.matches("wrongOldPassword", ENCODED_OLD_PASSWORD)).thenReturn(false);
 
         mockMvc.perform(post("/updatePassword")
-                        .with(SecurityMockMvcRequestPostProcessors.csrf())
-                        .flashAttr("passwordUpdateDTO", passwordUpdateDTO)
-                        .flashAttr("usernameUpdateDTO", usernameUpdateDTO))
-                .andExpect(status().isOk()) // Stay on the profile page
-                .andExpect(model().attributeHasFieldErrors("passwordUpdateDTO", "oldPassword"))
-                .andExpect(view().name("profile"));
+                        .with(csrf())
+                        .flashAttr("passwordUpdateDTO", passwordDto("wrongOldPassword", NEW_PASSWORD, NEW_PASSWORD))
+                        .flashAttr("usernameUpdateDTO", new UsernameUpdateDTO()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("profile"))
+                .andExpect(model().attributeHasFieldErrors("passwordUpdateDTO", "oldPassword"));
 
-        mockedStatic.close();
+        verify(userService, never()).updatePassword(any(), any());
     }
 
     @Test
     public void testUpdatePasswordNewAndConfirmPasswordDoNotMatch() throws Exception {
-        User user = new User();
-        user.setUsername("user1");
-        user.setPassword("hashedPassword.1");
-
-        PasswordUpdateDTO passwordUpdateDTO = new PasswordUpdateDTO();
-        passwordUpdateDTO.setOldPassword("hashedPassword.1");
-        passwordUpdateDTO.setNewPassword("hashedPassword.2");
-        passwordUpdateDTO.setConfirmPassword("differentPassword");
-
-        UsernameUpdateDTO usernameUpdateDTO = new UsernameUpdateDTO();
-
-        MockedStatic<SecurityUtils> mockedStatic = Mockito.mockStatic(SecurityUtils.class);
-        mockedStatic.when(() -> SecurityUtils.getAuthenticatedUser(userService)).thenReturn(Optional.of(user));
-        when(passwordEncoder.matches("hashedPassword.1", user.getPassword())).thenReturn(true);
+        when(passwordEncoder.matches(OLD_PASSWORD, ENCODED_OLD_PASSWORD)).thenReturn(true);
 
         mockMvc.perform(post("/updatePassword")
-                        .with(SecurityMockMvcRequestPostProcessors.csrf())
-                        .flashAttr("passwordUpdateDTO", passwordUpdateDTO)
-                        .flashAttr("usernameUpdateDTO", usernameUpdateDTO))
-                .andExpect(status().isOk()) // Stay on the profile page
-                .andExpect(model().attributeHasFieldErrors("passwordUpdateDTO", "confirmPassword"))
-                .andExpect(view().name("profile"));
+                        .with(csrf())
+                        .flashAttr("passwordUpdateDTO",
+                                passwordDto(OLD_PASSWORD, NEW_PASSWORD, "DifferentPassword.3"))
+                        .flashAttr("usernameUpdateDTO", new UsernameUpdateDTO()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("profile"))
+                .andExpect(model().attributeHasFieldErrors("passwordUpdateDTO", "confirmPassword"));
 
-        mockedStatic.close();
+        verify(userService, never()).updatePassword(any(), any());
     }
 
     @Test
-    public void testUpdatePasswordNotValid() throws Exception {
-        User user = new User();
-        user.setUsername("user1");
-        user.setPassword("hashedPassword.1");
-
-        PasswordUpdateDTO passwordUpdateDTO = new PasswordUpdateDTO();
-        passwordUpdateDTO.setOldPassword("hashedPassword.1");
-        passwordUpdateDTO.setNewPassword("pass");
-        passwordUpdateDTO.setConfirmPassword("pass");
-
-        UsernameUpdateDTO usernameUpdateDTO = new UsernameUpdateDTO();
-
-        MockedStatic<SecurityUtils> mockedStatic = Mockito.mockStatic(SecurityUtils.class);
-        mockedStatic.when(() -> SecurityUtils.getAuthenticatedUser(userService)).thenReturn(Optional.of(user));
-        when(passwordEncoder.matches("hashedPassword.1", user.getPassword())).thenReturn(true);
+    public void testUpdatePasswordEmptyConfirmPassword() throws Exception {
+        when(passwordEncoder.matches(OLD_PASSWORD, ENCODED_OLD_PASSWORD)).thenReturn(true);
 
         mockMvc.perform(post("/updatePassword")
-                        .with(SecurityMockMvcRequestPostProcessors.csrf())
-                        .flashAttr("passwordUpdateDTO", passwordUpdateDTO)
-                        .flashAttr("usernameUpdateDTO", usernameUpdateDTO))
-                .andExpect(status().isOk()) // Stay on the profile page
-                .andExpect(model().attributeHasFieldErrors("passwordUpdateDTO", "newPassword"))
-                .andExpect(view().name("profile"));
+                        .with(csrf())
+                        .flashAttr("passwordUpdateDTO", passwordDto(OLD_PASSWORD, NEW_PASSWORD, ""))
+                        .flashAttr("usernameUpdateDTO", new UsernameUpdateDTO()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("profile"))
+                .andExpect(model().attributeHasFieldErrors("passwordUpdateDTO", "confirmPassword"));
 
-        mockedStatic.close();
+        verify(userService, never()).updatePassword(any(), any());
     }
 
     @Test
-    public void testUpdateApiKeySuccess() throws Exception {
-        User user = new User();
-        user.setUsername("user1");
-        user.setApiKey("apikey1");
+    public void testUpdatePasswordNewPasswordTooLong() throws Exception {
+        String tooLong = "NewPassword.1234567890";
+        when(passwordEncoder.matches(OLD_PASSWORD, ENCODED_OLD_PASSWORD)).thenReturn(true);
 
-        MockedStatic<SecurityUtils> mockedStatic = Mockito.mockStatic(SecurityUtils.class);
-        mockedStatic.when(() -> SecurityUtils.getAuthenticatedUser(userService)).thenReturn(Optional.of(user));
+        mockMvc.perform(post("/updatePassword")
+                        .with(csrf())
+                        .flashAttr("passwordUpdateDTO", passwordDto(OLD_PASSWORD, tooLong, tooLong))
+                        .flashAttr("usernameUpdateDTO", new UsernameUpdateDTO()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("profile"))
+                .andExpect(model().attributeHasFieldErrors("passwordUpdateDTO", "newPassword"));
 
-        doAnswer(invocation -> {
-            user.setApiKey("apikey2");
-            return null;
-        }).when(userService).updateApiKey(user);
-        when(userService.save(user)).thenReturn(user);
+        verify(userService, never()).updatePassword(any(), any());
+    }
 
-        mockMvc.perform(get("/updateApiKey")
-                        .with(SecurityMockMvcRequestPostProcessors.csrf()))
+    @Test
+    public void testUpdatePasswordNewPasswordNotValid() throws Exception {
+        when(passwordEncoder.matches(OLD_PASSWORD, ENCODED_OLD_PASSWORD)).thenReturn(true);
+
+        mockMvc.perform(post("/updatePassword")
+                        .with(csrf())
+                        .flashAttr("passwordUpdateDTO", passwordDto(OLD_PASSWORD, "pass", "pass"))
+                        .flashAttr("usernameUpdateDTO", new UsernameUpdateDTO()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("profile"))
+                .andExpect(model().attributeHasFieldErrors("passwordUpdateDTO", "newPassword"));
+
+        verify(userService, never()).updatePassword(any(), any());
+    }
+
+    @Test
+    public void testUpdateApiKey() throws Exception {
+        mockMvc.perform(get("/updateApiKey").with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/profile"));
 
-        verify(userService, times(1)).updateApiKey(user);
-
-        assertEquals("apikey2", user.getApiKey());
-
-        mockedStatic.close();
+        InOrder inOrder = inOrder(userService);
+        inOrder.verify(userService).updateApiKey(user);
+        inOrder.verify(userService).save(user);
     }
 }
