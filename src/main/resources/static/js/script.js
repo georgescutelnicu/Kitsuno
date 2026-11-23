@@ -57,26 +57,6 @@ navItems.forEach(item => {
 });
 
 
-// Adjust font size of the username displayed on the top navbar
-function adjustFontSize() {
-    const usernameDisplay = document.querySelector('.user-section h6');
-    const fullText = usernameDisplay.textContent;
-    const username = fullText.split(' ')[1];
-
-    let fontSize = 24;
-
-    if (username.length > 7 && username.length <= 10) {
-        fontSize = 20;
-    } else if (username.length > 10) {
-        fontSize = 16;
-    }
-
-    usernameDisplay.style.fontSize = `${fontSize}px`;
-}
-
-window.addEventListener('DOMContentLoaded', adjustFontSize);
-
-
 // Navbar user tab dropdown
 document.addEventListener('DOMContentLoaded', function () {
     const userLink = document.querySelector('.user-link');
@@ -411,13 +391,70 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 
-// Reveal Api Key
-const apiKeyElement = document.getElementById('apiKey');
-if (apiKeyElement) {
-    apiKeyElement.addEventListener('click', function () {
-        apiKeyElement.classList.toggle('revealed');
+// ---------------------------------------------------------------
+// 1) REPLACE the old "Reveal Api Key" block in script.js with this
+// ---------------------------------------------------------------
+
+// Profile: reveal / copy / regenerate API key
+document.addEventListener('DOMContentLoaded', function () {
+    const key = document.getElementById('apiKey');
+    if (!key) return;
+
+    const toggleBtn = document.getElementById('apiKeyToggle');
+    const copyBtn = document.getElementById('apiKeyCopy');
+    const regenerateLink = document.getElementById('apiKeyRegenerate');
+
+    toggleBtn.addEventListener('click', function () {
+        const revealed = key.classList.toggle('revealed');
+        toggleBtn.textContent = revealed ? 'Hide' : 'Show';
+        toggleBtn.setAttribute('aria-pressed', revealed);
     });
-}
+
+    if (copyBtn && navigator.clipboard) {
+        copyBtn.addEventListener('click', function () {
+            navigator.clipboard.writeText(key.textContent.trim()).then(() => {
+                copyBtn.textContent = 'Copied!';
+                setTimeout(() => {
+                    copyBtn.textContent = 'Copy';
+                }, 1500);
+            });
+        });
+    }
+
+    // Regenerating invalidates the old key, so ask first
+    regenerateLink.addEventListener('click', function (event) {
+        if (!confirm('Generate a new API key? Your current key will stop working.')) {
+            event.preventDefault();
+        }
+    });
+});
+
+
+// API key
+document.addEventListener('DOMContentLoaded', function () {
+    const key = document.getElementById('apiKey');
+    if (!key) return;
+
+    const toggleBtn = document.getElementById('apiKeyToggle');
+    const copyBtn = document.getElementById('apiKeyCopy');
+
+    toggleBtn.addEventListener('click', function () {
+        const revealed = key.classList.toggle('revealed');
+        toggleBtn.textContent = revealed ? 'Hide' : 'Show';
+        toggleBtn.setAttribute('aria-pressed', revealed);
+    });
+
+    if (copyBtn && navigator.clipboard) {
+        copyBtn.addEventListener('click', function () {
+            navigator.clipboard.writeText(key.textContent.trim()).then(() => {
+                copyBtn.textContent = 'Copied!';
+                setTimeout(() => {
+                    copyBtn.textContent = 'Copy';
+                }, 1500);
+            });
+        });
+    }
+});
 
 
 // Kanji stroke order svg

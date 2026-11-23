@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/spring-security">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="${user.username} + ' | Kitsuno'"></title>
+    <title th:text="${user.username} + ' | Kitsuno'">Profile | Kitsuno</title>
 
     <link rel="icon" href="/images/favicon/favicon-32x32.png" sizes="32x32" type="image/png">
     <link rel="icon" href="/images/favicon/favicon-64x64.png" sizes="64x64" type="image/png">
@@ -14,89 +15,193 @@
           rel="stylesheet">
 
     <link rel="stylesheet" href="https://cdn.lineicons.com/5.0/lineicons.css"/>
-
     <link rel="stylesheet" href="css/styles.css">
-
 </head>
 <body>
-<div class="profile-container">
-    <div class="profile-header">
-        <div class="profile-left">
-            <img src="images/profile/profile_icon.png" alt="User Icon" class="profile-icon">
-            <h2 th:text="${user.username}"></h2>
-        </div>
-        <div class="profile-details">
-            <p><i class="lni lni-envelope-1"></i> <strong>Email:</strong>
-                <span th:text="${user.email}"></span></p>
-            <p><i class="lni lni-calendar-days"></i> <strong>Joined Date:</strong>
-                <span th:text="${user.joinDate}"></span></p>
-            <p><i class="lni lni-bookmark-circle"></i> <strong>Flashcards:</strong>
-                <span th:text="${countFlashcards}"></span></p>
-            <p><i class="lni lni-key-1"></i> <strong>Api Key:</strong>
-                <span id="apiKey" class="censored" th:text="${user.apiKey}"></span>
-                <a th:href="@{/updateApiKey}" class="updateApiKey">
-                    <i class="lni lni-refresh-circle-1-clockwise"></i>
-                </a></p>
-        </div>
+<nav class="navbar">
+    <div class="logo">
+        <a href="/">
+            <img src="images/navbar/logo.png" alt="Logo">
+        </a>
     </div>
+    <ul class="nav-links">
+        <li><a href="/vocabulary"><img src="images/navbar/vocabulary_icon.png" alt="Vocabulary Icon">
+            <span>Vocabulary</span></a>
+        </li>
+        <li><a href="/hiragana"><img src="images/navbar/hiragana_icon.png" alt="Hiragana Icon">
+            <span>Hiragana</span></a></li>
+        <li><a href="/katakana"><img src="images/navbar/katakana_icon.png" alt="Katakana Icon">
+            <span>Katakana</span></a></li>
+        <li><a href="/kanji"><img src="images/navbar/kanji_icon.png" alt="Kanji Icon"> <span>Kanji</span></a>
+        </li>
+        <li><a href="/flashcards"><img src="images/navbar/flashcard_icon.png" alt="Flashcards Icon">
+            <span>Flashcards</span></a></li>
+        <li><a href="/grammar"><img src="images/navbar/grammar_icon.png" alt="Grammar Icon">
+            <span>Grammar</span></a></li>
+    </ul>
+    <div class="user-section">
+        <a href="#" class="user-link" aria-label="Account menu">
+            <img src="images/navbar/user_loggedin.png" alt="Your account" class="user-avatar">
+            <span class="status-dot online" title="Logged in"></span>
+        </a>
+        <ul class="user-dropdown">
+            <li class="user-menu-head">
+                <strong sec:authentication="name">name</strong>
+                <small>Logged in</small>
+            </li>
+            <li>
+                <a href="/profile"><img src="images/navbar/profile.png" alt="Profile Icon"> Profile</a>
+            </li>
+            <li>
+                <a href="/logout" class="danger"><img src="images/navbar/logout.png" alt="Logout Icon"> Log out</a>
+            </li>
+            <li>
+                <a href="/v1/api-docs"><img src="images/navbar/api.png" alt="Api-Docs Icon"> API docs</a>
+            </li>
+        </ul>
+    </div>
+</nav>
 
-    <hr>
+<nav class="bottom-navbar">
+    <ul class="nav-links">
+        <li><a href="/vocabulary"><img src="images/navbar/vocabulary_icon.png" alt="Vocabulary Icon">
+            <span>Vocabulary</span></a>
+        </li>
+        <li><a href="/hiragana"><img src="images/navbar/hiragana_icon.png" alt="Hiragana Icon">
+            <span>Hiragana</span></a></li>
+        <li><a href="/katakana"><img src="images/navbar/katakana_icon.png" alt="Katakana Icon">
+            <span>Katakana</span></a></li>
+        <li><a href="/kanji"><img src="images/navbar/kanji_icon.png" alt="Kanji Icon"> <span>Kanji</span></a>
+        </li>
+        <li><a href="/flashcards"><img src="images/navbar/flashcard_icon.png" alt="Flashcards Icon">
+            <span>Flashcards</span></a></li>
+        <li><a href="/grammar"><img src="images/navbar/grammar_icon.png" alt="Grammar Icon">
+            <span>Grammar</span></a></li>
+    </ul>
+</nav>
 
-    <div class="form-columns">
-        <div class="form-container form-container-profile">
-            <h3>Change Username</h3>
-            <form th:action="@{/updateUsername}" th:object="${usernameUpdateDTO}" method="post">
-                <label for="new-username">New Username:</label>
-                <input type="text" id="new-username" name="newUsername" th:field="*{newUsername}" required>
+<main id="main-section">
+    <div class="pf-wrap">
 
-                <div th:if="${#fields.hasErrors('newUsername')}" class="error">
-                    <span th:errors="*{newUsername}"></span>
+        <header class="pf-hero">
+            <img src="images/profile/profile_icon.png" alt="" class="pf-avatar">
+            <h1 class="pf-name" th:text="${user.username}">username</h1>
+            <span class="pf-badge">Your account</span>
+        </header>
+
+        <section class="pf-card" aria-labelledby="pf-details-title">
+            <h2 class="pf-card-title" id="pf-details-title">Account details</h2>
+
+            <dl class="pf-details">
+                <div class="pf-detail">
+                    <i class="lni lni-envelope-1" aria-hidden="true"></i>
+                    <div>
+                        <dt>Email</dt>
+                        <dd th:text="${user.email}">user@example.com</dd>
+                    </div>
                 </div>
 
-                <button type="submit" class="submit-button">Update Username</button>
-
-                <div th:if="${usernameSuccess}" class="green">
-                    <p th:text="${usernameSuccess}"></p>
+                <div class="pf-detail">
+                    <i class="lni lni-calendar-days" aria-hidden="true"></i>
+                    <div>
+                        <dt>Joined</dt>
+                        <dd th:text="${user.joinDate}">2026-01-01</dd>
+                    </div>
                 </div>
-            </form>
+
+                <div class="pf-detail">
+                    <i class="lni lni-bookmark-circle" aria-hidden="true"></i>
+                    <div>
+                        <dt>Flashcards</dt>
+                        <dd th:text="${countFlashcards}">0</dd>
+                    </div>
+                </div>
+
+                <div class="pf-detail pf-detail-key">
+                    <i class="lni lni-key-1" aria-hidden="true"></i>
+                    <div class="pf-key">
+                        <dt>API key</dt>
+                        <dd>
+                            <code id="apiKey" class="pf-key-value" th:text="${user.apiKey}">your-key-here</code>
+                        </dd>
+                        <div class="pf-key-actions">
+                            <button type="button" class="pf-btn pf-btn-small pf-btn-ghost"
+                                    id="apiKeyToggle" aria-pressed="false">Show
+                            </button>
+                            <button type="button" class="pf-btn pf-btn-small pf-btn-ghost"
+                                    id="apiKeyCopy">Copy
+                            </button>
+                            <a th:href="@{/updateApiKey}" id="apiKeyRegenerate"
+                               class="pf-btn pf-btn-small pf-btn-ghost">
+                                <i class="lni lni-refresh-circle-1-clockwise" aria-hidden="true"></i> Regenerate
+                            </a>
+                            <a th:href="@{/v1/api-docs}" class="pf-btn pf-btn-small pf-btn-ghost">API docs</a>
+                        </div>
+                    </div>
+                </div>
+            </dl>
+        </section>
+
+        <div class="pf-forms">
+            <section class="pf-card" aria-labelledby="pf-username-title">
+                <h2 class="pf-card-title" id="pf-username-title">Change username</h2>
+
+                <form th:action="@{/updateUsername}" th:object="${usernameUpdateDTO}" method="post" class="pf-form">
+                    <div class="pf-field">
+                        <label for="newUsername">New username</label>
+                        <input type="text" id="newUsername" th:field="*{newUsername}"
+                               autocomplete="off" required>
+                        <p class="pf-error" th:if="${#fields.hasErrors('newUsername')}"
+                           th:errors="*{newUsername}"></p>
+                    </div>
+
+                    <button type="submit" class="pf-btn pf-btn-primary">Update username</button>
+
+                    <p class="pf-success" role="status" th:if="${usernameSuccess}" th:text="${usernameSuccess}"></p>
+                </form>
+            </section>
+
+            <section class="pf-card" aria-labelledby="pf-password-title">
+                <h2 class="pf-card-title" id="pf-password-title">Change password</h2>
+
+                <form th:action="@{/updatePassword}" th:object="${passwordUpdateDTO}" method="post" class="pf-form">
+                    <div class="pf-field">
+                        <label for="oldPassword">Current password</label>
+                        <input type="password" id="oldPassword" th:field="*{oldPassword}"
+                               autocomplete="current-password" required>
+                        <p class="pf-error" th:if="${#fields.hasErrors('oldPassword')}"
+                           th:errors="*{oldPassword}"></p>
+                    </div>
+
+                    <div class="pf-field">
+                        <label for="newPassword">New password</label>
+                        <input type="password" id="newPassword" th:field="*{newPassword}"
+                               autocomplete="new-password" required>
+                        <p class="pf-error" th:if="${#fields.hasErrors('newPassword')}"
+                           th:errors="*{newPassword}"></p>
+                    </div>
+
+                    <div class="pf-field">
+                        <label for="confirmPassword">Confirm new password</label>
+                        <input type="password" id="confirmPassword" th:field="*{confirmPassword}"
+                               autocomplete="new-password" required>
+                        <p class="pf-error" th:if="${#fields.hasErrors('confirmPassword')}"
+                           th:errors="*{confirmPassword}"></p>
+                    </div>
+
+                    <button type="submit" class="pf-btn pf-btn-primary">Update password</button>
+
+                    <p class="pf-success" role="status" th:if="${passwordSuccess}" th:text="${passwordSuccess}"></p>
+                </form>
+            </section>
         </div>
 
-        <div class="form-container form-container-profile">
-            <h3>Change Password</h3>
-            <form th:action="@{/updatePassword}" th:object="${passwordUpdateDTO}" method="post">
-                <label for="old-password">Old Password:</label>
-                <input type="password" id="old-password" name="oldPassword" th:field="*{oldPassword}" required>
-                <div th:if="${#fields.hasErrors('oldPassword')}" class="error">
-                    <span th:errors="*{oldPassword}"></span>
-                </div>
-
-                <label for="new-password">New Password:</label>
-                <input type="password" id="new-password" name="newPassword" th:field="*{newPassword}" required>
-                <div th:if="${#fields.hasErrors('newPassword')}" class="error">
-                    <span th:errors="*{newPassword}"></span>
-                </div>
-
-                <label for="confirm-password">Confirm New Password:</label>
-                <input type="password" id="confirm-password" name="confirmPassword"
-                       th:field="*{confirmPassword}" required>
-                <div th:if="${#fields.hasErrors('confirmPassword')}" class="error">
-                    <span th:errors="*{confirmPassword}"></span>
-                </div>
-
-                <button type="submit" class="submit-button">Update Password</button>
-
-                <div th:if="${passwordSuccess}" class="green">
-                    <p th:text="${passwordSuccess}"></p>
-                </div>
-            </form>
-        </div>
+        <footer class="pf-footer">
+            <a href="javascript:void(0);" onclick="goBack(event)">Go back</a>
+            <a href="/logout">Log out</a>
+        </footer>
     </div>
-    <hr>
-    <div class="profile-footer-container">
-        <a href="javascript:void(0);" class="profile-footer" onclick="goBack(event)">Go Back</a>
-        <a href="/logout" class="profile-footer">Log Out</a>
-    </div>
-</div>
+</main>
 
 <script src="js/script.js"></script>
 </body>
