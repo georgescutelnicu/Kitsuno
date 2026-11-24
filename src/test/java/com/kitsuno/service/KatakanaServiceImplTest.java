@@ -1,7 +1,7 @@
 package com.kitsuno.service;
 
-import com.kitsuno.entity.Katakana;
 import com.kitsuno.dao.KatakanaDAO;
+import com.kitsuno.entity.Katakana;
 import com.kitsuno.exception.rest.CharacterNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -12,7 +12,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -26,35 +26,31 @@ class KatakanaServiceImplTest {
 
     @Test
     void testFindAll() {
-        Katakana katakana1 = new Katakana("ア", "a", "audio-a.mp3",
-                "Looks like a person stretching", "A story for A", "stroke-a.svg");
-        Katakana katakana2 = new Katakana("イ", "i", "audio-i.mp3",
-                "Looks like a person walking", "A story for I", "stroke-i.svg");
+        List<Katakana> katakanaList = List.of(
+                new Katakana("ア", "a", "audio-a.mp3", "mnemonic", "story", "stroke-a.svg"),
+                new Katakana("イ", "i", "audio-i.mp3", "mnemonic", "story", "stroke-i.svg"));
+        when(katakanaDAO.findAll()).thenReturn(katakanaList);
 
-        when(katakanaDAO.findAll()).thenReturn(List.of(katakana1, katakana2));
-
-        List<Katakana> result = katakanaService.findAll();
-
-        assertThat(result).hasSize(2);
-        assertThat(result).extracting(Katakana::getRomaji).containsExactlyInAnyOrder("a", "i");
+        assertThat(katakanaService.findAll()).isSameAs(katakanaList);
     }
 
     @Test
-    void testFindByCharacterExisting() {
-        Katakana katakana = new Katakana("ア", "a", "audio-a.mp3",
-                "Looks like a person stretching", "A story for A", "stroke-a.svg");
+    void testFindAllEmpty() {
+        when(katakanaDAO.findAll()).thenReturn(List.of());
 
+        assertThat(katakanaService.findAll()).isEmpty();
+    }
+
+    @Test
+    void testFindByCharacter() {
+        Katakana katakana = new Katakana("ア", "a", "audio-a.mp3", "mnemonic", "story", "stroke-a.svg");
         when(katakanaDAO.findByCharacter("a")).thenReturn(katakana);
 
-        Katakana result = katakanaService.findByCharacter("a");
-
-        assertThat(result).isNotNull();
-        assertThat(result.getCharacter()).isEqualTo("ア");
-        assertThat(result.getRomaji()).isEqualTo("a");
+        assertThat(katakanaService.findByCharacter("a")).isSameAs(katakana);
     }
 
     @Test
-    void testFindByCharacterNonExisting() {
+    void testFindByCharacterNotFound() {
         when(katakanaDAO.findByCharacter("x")).thenReturn(null);
 
         assertThatThrownBy(() -> katakanaService.findByCharacter("x"))

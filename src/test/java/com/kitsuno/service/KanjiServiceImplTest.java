@@ -3,19 +3,18 @@ package com.kitsuno.service;
 import com.kitsuno.dao.KanjiDAO;
 import com.kitsuno.entity.Kanji;
 import com.kitsuno.exception.rest.CharacterNotFoundException;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -27,47 +26,21 @@ class KanjiServiceImplTest {
     @InjectMocks
     private KanjiServiceImpl kanjiService;
 
-    private Kanji kanji1;
-    private Kanji kanji2;
-    private Kanji kanji3;
-
-    @BeforeEach
-    void setUp() {
-        kanji1 = new Kanji("日", 4, 1,
-                "day, sun, Japan, counter for days",
-                new String[]{"ニチ", "ジツ"},
-                new String[]{"ひ", "-び", "-か"},
-                "<svg>...</svg>",
-                new String[]{"毎日", "日光"});
-
-        kanji2 = new Kanji("月", 4, 1,
-                "month, moon",
-                new String[]{"ゲツ", "ガツ"},
-                new String[]{"つき"},
-                "<svg>...</svg>",
-                new String[]{"月曜", "来月"});
-
-        kanji3 = new Kanji("人", 2, 2,
-                "person",
-                new String[]{"ジン", "ニン"},
-                new String[]{"ひと"},
-                "<svg>...</svg>",
-                new String[]{"友人", "いい人"});
+    private Kanji kanji(String character, int grade) {
+        return new Kanji(character, 4, grade, "meaning", new String[]{"オン"}, new String[]{"くん"},
+                "<svg>...</svg>", new String[]{"vocab"});
     }
 
     @Test
-    void testFindKanjiByIdExisting() {
-        when(kanjiDAO.findKanjiById(1)).thenReturn(kanji1);
+    void testFindKanjiById() {
+        Kanji kanji = kanji("日", 1);
+        when(kanjiDAO.findKanjiById(1)).thenReturn(kanji);
 
-        Kanji result = kanjiService.findKanjiById(1);
-
-        assertThat(result).isNotNull();
-        assertThat(result.getCharacter()).isEqualTo("日");
-        assertThat(result.getGrade()).isEqualTo(1);
+        assertThat(kanjiService.findKanjiById(1)).isSameAs(kanji);
     }
 
     @Test
-    void testFindKanjiByIdNonExisting() {
+    void testFindKanjiByIdNotFound() {
         when(kanjiDAO.findKanjiById(999)).thenReturn(null);
 
         assertThatThrownBy(() -> kanjiService.findKanjiById(999))
@@ -76,63 +49,80 @@ class KanjiServiceImplTest {
     }
 
     @Test
-    void testFindKanjiByCharacterExisting() {
-        when(kanjiDAO.findKanjiByCharacter("日")).thenReturn(kanji1);
+    void testFindKanjiByCharacter() {
+        Kanji kanji = kanji("日", 1);
+        when(kanjiDAO.findKanjiByCharacter("日")).thenReturn(kanji);
 
-        Kanji result = kanjiService.findKanjiByCharacter("日");
-
-        assertThat(result).isNotNull();
-        assertThat(result.getCharacter()).isEqualTo("日");
-        assertThat(result.getGrade()).isEqualTo(1);
+        assertThat(kanjiService.findKanjiByCharacter("日")).isSameAs(kanji);
     }
 
     @Test
-    void testFindKanjiByCharacterNonExisting() {
-        when(kanjiDAO.findKanjiByCharacter("x")).thenReturn(null);
+    void testFindKanjiByCharacterNotFound() {
+        when(kanjiDAO.findKanjiByCharacter("X")).thenReturn(null);
 
-        assertThatThrownBy(() -> kanjiService.findKanjiByCharacter("x"))
+        assertThatThrownBy(() -> kanjiService.findKanjiByCharacter("X"))
                 .isInstanceOf(CharacterNotFoundException.class)
-                .hasMessage("Kanji character not found: x");
+                .hasMessage("Kanji character not found: X");
     }
 
     @Test
     void testFindAll() {
-        when(kanjiDAO.findAll()).thenReturn(Arrays.asList(kanji1, kanji2, kanji3));
+        List<Kanji> kanjiList = List.of(kanji("日", 1), kanji("月", 1));
+        when(kanjiDAO.findAll()).thenReturn(kanjiList);
 
-        List<Kanji> result = kanjiService.findAll();
-
-        assertThat(result.size()).isEqualTo(3);
-        assertThat(result).extracting(Kanji::getCharacter).containsExactlyInAnyOrder("日", "月", "人");
+        assertThat(kanjiService.findAll()).isSameAs(kanjiList);
     }
 
     @Test
     void testFindAllGrades() {
-        when(kanjiDAO.findAllGrades()).thenReturn(Arrays.asList(1, 2));
+        when(kanjiDAO.findAllGrades()).thenReturn(List.of(1, 2));
 
-        List<Integer> result = kanjiService.findAllGrades();
-
-        assertThat(result.size()).isEqualTo(2);
-        assertThat(result).containsExactlyInAnyOrder(1, 2);
+        assertThat(kanjiService.findAllGrades()).containsExactly(1, 2);
     }
 
     @Test
     void testFindAllByGrade() {
-        when(kanjiDAO.findAllByGrade(1)).thenReturn(Arrays.asList(kanji1, kanji2));
+        List<Kanji> kanjiList = List.of(kanji("日", 1), kanji("月", 1));
+        when(kanjiDAO.findAllByGrade(1)).thenReturn(kanjiList);
 
-        List<Kanji> result = kanjiService.findAllByGrade(1);
-
-        assertThat(result).hasSize(2);
-        assertThat(result).extracting(Kanji::getCharacter).containsExactlyInAnyOrder("日", "月");
+        assertThat(kanjiService.findAllByGrade(1)).isSameAs(kanjiList);
     }
 
     @Test
-    void testFindAllGroupedByGrade() {
-        when(kanjiDAO.findAll()).thenReturn(Arrays.asList(kanji1, kanji2, kanji3));
+    void testFindAllByGradeNoneFound() {
+        when(kanjiDAO.findAllByGrade(99)).thenReturn(List.of());
+
+        assertThatThrownBy(() -> kanjiService.findAllByGrade(99))
+                .isInstanceOf(CharacterNotFoundException.class)
+                .hasMessage("Kanji characters not found for grade: 99");
+    }
+
+    @Test
+    void testFindAllGroupedByGradeGroupsAndSortsByGrade() {
+        List<Kanji> fromDao = new ArrayList<>(List.of(kanji("人", 2), kanji("日", 1), kanji("月", 1)));
+        when(kanjiDAO.findAll()).thenReturn(fromDao);
 
         Map<Integer, List<Kanji>> result = kanjiService.findAllGroupedByGrade();
 
-        assertThat(result.size()).isEqualTo(2);
-        assertThat(result.get(1)).containsExactlyInAnyOrder(kanji1, kanji2);
-        assertThat(result.get(2)).containsExactlyInAnyOrder(kanji3);
+        assertThat(result.keySet()).containsExactly(1, 2);
+        assertThat(result.get(1)).extracting(Kanji::getCharacter).containsExactly("日", "月");
+        assertThat(result.get(2)).extracting(Kanji::getCharacter).containsExactly("人");
+    }
+
+    @Test
+    void testFindAllGroupedByGradeSingleGrade() {
+        when(kanjiDAO.findAll()).thenReturn(new ArrayList<>(List.of(kanji("日", 1), kanji("月", 1))));
+
+        Map<Integer, List<Kanji>> result = kanjiService.findAllGroupedByGrade();
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(1)).extracting(Kanji::getCharacter).containsExactly("日", "月");
+    }
+
+    @Test
+    void testFindAllGroupedByGradeEmpty() {
+        when(kanjiDAO.findAll()).thenReturn(new ArrayList<>());
+
+        assertThat(kanjiService.findAllGroupedByGrade()).isEmpty();
     }
 }

@@ -24,35 +24,55 @@ class GrammarServiceImplTest {
 
     @Test
     void testFindAll() {
-        List<Grammar> lessons = List.of(new Grammar("One", "<p>1</p>"), new Grammar("Two", "<p>2</p>"));
+        List<Grammar> lessons = List.of(new Grammar("State of being", "<p>One</p>"),
+                new Grammar("Negative verbs", "<p>Two</p>"));
         when(grammarDAO.findAll()).thenReturn(lessons);
 
-        assertThat(grammarService.findAll()).hasSize(2).isEqualTo(lessons);
+        assertThat(grammarService.findAll()).isSameAs(lessons);
     }
 
     @Test
-    void testFindByIdExisting() {
-        Grammar lesson = new Grammar("One", "<p>1</p>");
-        when(grammarDAO.findById(1)).thenReturn(lesson);
+    void testFindById() {
+        Grammar lesson = new Grammar("Te form", "<p>Three</p>");
+        when(grammarDAO.findById(3)).thenReturn(lesson);
 
-        assertThat(grammarService.findById(1).getTitle()).isEqualTo("One");
+        assertThat(grammarService.findById(3)).isSameAs(lesson);
     }
 
     @Test
-    void testFindByIdNonExisting() {
+    void testFindByIdNonExistingReturnsNull() {
         when(grammarDAO.findById(999)).thenReturn(null);
 
         assertThat(grammarService.findById(999)).isNull();
     }
 
     @Test
-    void testFindPreviousAndNext() {
-        Grammar previous = new Grammar("One", "<p>1</p>");
-        Grammar next = new Grammar("Three", "<p>3</p>");
+    void testFindPrevious() {
+        Grammar previous = new Grammar("State of being", "<p>One</p>");
         when(grammarDAO.findPrevious(2)).thenReturn(previous);
-        when(grammarDAO.findNext(2)).thenReturn(next);
 
         assertThat(grammarService.findPrevious(2)).isSameAs(previous);
+    }
+
+    @Test
+    void testFindPreviousOfFirstLessonReturnsNull() {
+        when(grammarDAO.findPrevious(1)).thenReturn(null);
+
+        assertThat(grammarService.findPrevious(1)).isNull();
+    }
+
+    @Test
+    void testFindNext() {
+        Grammar next = new Grammar("Te form", "<p>Three</p>");
+        when(grammarDAO.findNext(2)).thenReturn(next);
+
         assertThat(grammarService.findNext(2)).isSameAs(next);
+    }
+
+    @Test
+    void testFindNextOfLastLessonReturnsNull() {
+        when(grammarDAO.findNext(3)).thenReturn(null);
+
+        assertThat(grammarService.findNext(3)).isNull();
     }
 }

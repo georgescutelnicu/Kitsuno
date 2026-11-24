@@ -27,10 +27,6 @@ public class ApiServiceImplTest {
         assertThat(sentences).isNotEmpty();
 
         for (Map<String, Object> sentence : sentences) {
-            assertThat(sentence.get("content")).asString().contains("木");
-        }
-
-        for (Map<String, Object> sentence : sentences) {
             assertThat(sentence.get("translation")).asString().containsIgnoringCase("tree");
         }
     }

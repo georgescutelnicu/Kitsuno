@@ -23,8 +23,8 @@ class KatakanaDAOImplTest {
     void testFindAll() {
         List<Katakana> result = katakanaDAO.findAll();
 
-        assertThat(result).hasSize(2);
         assertThat(result).extracting(Katakana::getRomaji).containsExactlyInAnyOrder("a", "i");
+        assertThat(result).extracting(Katakana::getCharacter).containsExactlyInAnyOrder("ア", "イ");
     }
 
     @Test
@@ -37,9 +37,31 @@ class KatakanaDAOImplTest {
     }
 
     @Test
-    void testFindByCharacterNonExisting() {
-        Katakana result = katakanaDAO.findByCharacter("x");
+    void testFindByCharacterSecondRow() {
+        Katakana result = katakanaDAO.findByCharacter("i");
 
-        assertThat(result).isNull();
+        assertThat(result).isNotNull();
+        assertThat(result.getCharacter()).isEqualTo("イ");
+    }
+
+    @Test
+    void testFindByCharacterMapsAllColumns() {
+        assertThat(katakanaDAO.findByCharacter("a"))
+                .hasFieldOrPropertyWithValue("character", "ア")
+                .hasFieldOrPropertyWithValue("romaji", "a")
+                .hasFieldOrPropertyWithValue("audio", "audio-a.mp3")
+                .hasFieldOrPropertyWithValue("mnemonic", "Looks angular like A")
+                .hasFieldOrPropertyWithValue("story", "A story for Katakana A")
+                .hasFieldOrPropertyWithValue("strokeOrder", "stroke-a.svg");
+    }
+
+    @Test
+    void testFindByCharacterNonExisting() {
+        assertThat(katakanaDAO.findByCharacter("x")).isNull();
+    }
+
+    @Test
+    void testFindByCharacterDoesNotMatchTheKanaItself() {
+        assertThat(katakanaDAO.findByCharacter("ア")).isNull();
     }
 }

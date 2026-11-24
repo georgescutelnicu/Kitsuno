@@ -29,10 +29,22 @@ class KanjiDAOImplTest {
     }
 
     @Test
-    void testFindKanjiByIdNonExisting() {
-        Kanji result = kanjiDAO.findKanjiById(999);
+    void testFindKanjiByIdMapsAllColumns() {
+        Kanji result = kanjiDAO.findKanjiById(1);
 
-        assertThat(result).isNull();
+        assertThat(result.getMeanings()).isEqualTo("day, sun, Japan, counter for days");
+        assertThat(result.getOnyomiReadings()).containsExactly("ニチ", "ジツ");
+        assertThat(result.getKunyomiReadings()).containsExactly("ひ", "-び", "-か");
+        assertThat(result)
+                .hasFieldOrPropertyWithValue("strokeCount", 4)
+                .hasFieldOrPropertyWithValue("strokeOrderSvg", "<svg>...</svg>")
+                .hasFieldOrPropertyWithValue("vocab", new String[]{
+                        "毎日 【まいにち】every day", "日光 【にっこう】sunlight", "翌日 【よくじつ】next day"});
+    }
+
+    @Test
+    void testFindKanjiByIdNonExisting() {
+        assertThat(kanjiDAO.findKanjiById(999)).isNull();
     }
 
     @Test
@@ -45,33 +57,50 @@ class KanjiDAOImplTest {
     }
 
     @Test
-    void testFindKanjiByCharacterNonExisting() {
-        Kanji result = kanjiDAO.findKanjiByCharacter("X");
+    void testFindKanjiByCharacterOtherGrade() {
+        Kanji result = kanjiDAO.findKanjiByCharacter("人");
 
-        assertThat(result).isNull();
+        assertThat(result).isNotNull();
+        assertThat(result.getGrade()).isEqualTo(2);
+        assertThat(result.getMeanings()).isEqualTo("person");
+        assertThat(result.getKunyomiReadings()).containsExactly("ひと");
     }
 
     @Test
-    void testFindAll() {
+    void testFindKanjiByCharacterNonExisting() {
+        assertThat(kanjiDAO.findKanjiByCharacter("X")).isNull();
+    }
+
+    @Test
+    void testFindAllIsOrderedById() {
         List<Kanji> result = kanjiDAO.findAll();
 
-        assertThat(result).hasSize(3);
-        assertThat(result).extracting(Kanji::getCharacter).containsExactlyInAnyOrder("日", "月", "人");
+        assertThat(result).extracting(Kanji::getCharacter).containsExactly("日", "月", "人");
     }
 
     @Test
-    void testFindAllGrades() {
+    void testFindAllGradesAreDistinctAndSorted() {
         List<Integer> result = kanjiDAO.findAllGrades();
 
-        assertThat(result).hasSize(2);
-        assertThat(result).containsExactlyInAnyOrder(1, 2);
+        assertThat(result).containsExactly(1, 2);
     }
 
     @Test
     void testFindAllByGrade() {
         List<Kanji> result = kanjiDAO.findAllByGrade(1);
 
-        assertThat(result).hasSize(2);
-        assertThat(result).extracting(Kanji::getCharacter).containsExactlyInAnyOrder("日", "月");
+        assertThat(result).extracting(Kanji::getCharacter).containsExactly("日", "月");
+    }
+
+    @Test
+    void testFindAllByGradeSingleResult() {
+        List<Kanji> result = kanjiDAO.findAllByGrade(2);
+
+        assertThat(result).extracting(Kanji::getCharacter).containsExactly("人");
+    }
+
+    @Test
+    void testFindAllByGradeNonExisting() {
+        assertThat(kanjiDAO.findAllByGrade(99)).isEmpty();
     }
 }

@@ -23,8 +23,8 @@ class HiraganaDAOImplTest {
     void testFindAll() {
         List<Hiragana> result = hiraganaDAO.findAll();
 
-        assertThat(result).hasSize(2);
         assertThat(result).extracting(Hiragana::getRomaji).containsExactlyInAnyOrder("a", "i");
+        assertThat(result).extracting(Hiragana::getCharacter).containsExactlyInAnyOrder("あ", "い");
     }
 
     @Test
@@ -37,9 +37,31 @@ class HiraganaDAOImplTest {
     }
 
     @Test
-    void testFindByCharacterNonExisting() {
-        Hiragana result = hiraganaDAO.findByCharacter("x");
+    void testFindByCharacterSecondRow() {
+        Hiragana result = hiraganaDAO.findByCharacter("i");
 
-        assertThat(result).isNull();
+        assertThat(result).isNotNull();
+        assertThat(result.getCharacter()).isEqualTo("い");
+    }
+
+    @Test
+    void testFindByCharacterMapsAllColumns() {
+        assertThat(hiraganaDAO.findByCharacter("a"))
+                .hasFieldOrPropertyWithValue("character", "あ")
+                .hasFieldOrPropertyWithValue("romaji", "a")
+                .hasFieldOrPropertyWithValue("audio", "audio-a.mp3")
+                .hasFieldOrPropertyWithValue("mnemonic", "Looks like a person bowing")
+                .hasFieldOrPropertyWithValue("story", "A story for A")
+                .hasFieldOrPropertyWithValue("strokeOrder", "stroke-a.svg");
+    }
+
+    @Test
+    void testFindByCharacterNonExisting() {
+        assertThat(hiraganaDAO.findByCharacter("x")).isNull();
+    }
+
+    @Test
+    void testFindByCharacterDoesNotMatchTheKanaItself() {
+        assertThat(hiraganaDAO.findByCharacter("あ")).isNull();
     }
 }
