@@ -1541,7 +1541,7 @@ body {
 }
 
 .back-button:hover {
-    border: 2px solid  #ffcc00;
+    border: 2px solid #ffcc00;
     transform: scale(1.1);
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
@@ -1681,41 +1681,101 @@ hr {
 
 #flashcard-form {
     width: 80%;
+    max-width: 860px;
+    margin: 30px auto 0;
+    padding: 32px 36px;
+    box-sizing: border-box;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+}
+
+#flashcard-form h1 {
+    margin: 0 0 8px;
+    font-size: 24px;
+    color: #333;
+    text-align: center;
 }
 
 #flashcard-form h3 {
     margin: 0;
 }
 
+#flashcard-form .input-hint {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-width: 640px;
+    margin: 0 auto 24px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #666;
+    text-align: center;
+}
+
+#flashcard-form .input-hint .hint-example {
+    padding: 2px 10px;
+    font-size: 13px;
+    color: #333;
+    background-color: #f5f5f5;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+}
+
 .vocabulary-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
-    margin-bottom: 30px;
-    margin-right: 3%;
+    gap: 18px;
+    margin-bottom: 24px;
 }
 
 .vocab-input {
-    margin: 5% 15%;
     display: flex;
     flex-direction: column;
+    gap: 10px;
+    padding: 16px 18px 18px;
+    background: #fafafa;
+    border: 1px solid #eee;
+    border-radius: 12px;
+    transition: border-color 0.2s, background-color 0.2s;
+}
+
+.vocab-input:focus-within {
+    background: #fffdf5;
+    border-color: #ffcc00;
 }
 
 .vocab-input label {
-    font-weight: 600;
-    margin-bottom: 5px;
-    text-align: center;
-    font-size: 1.1em;
+    display: block;
+    position: relative;
+}
+
+.vocab-input label:first-child h3 {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #333;
+    background: #ffcc00;
+    border-radius: 10px;
 }
 
 .vocab-input input {
-    box-shadow: none;
-    padding: 12px;
-    border: 1px solid #ccc;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 14px;
+    font-family: inherit;
+    font-size: 15px;
+    background: #fff;
+    border: 1px solid #ddd;
     border-radius: 8px;
     transition: border-color 0.3s, box-shadow 0.3s;
-    margin-bottom: 15px;
-    font-size: 1em;
 }
 
 .vocab-input input:focus {
@@ -1727,30 +1787,88 @@ hr {
 .notes-container {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    gap: 8px;
 }
 
-.notes-container label {
-    font-weight: 600;
-    margin-bottom: 5px;
-    font-size: 1.1em;
+.notes-container label h3 {
+    font-size: 16px;
+    color: #333;
 }
 
 .notes-container textarea {
     width: 100%;
-    max-width: 400px;
-    padding: 12px;
-    border: 1px solid #ccc;
-    border-radius: 8px;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    font-family: inherit;
+    font-size: 15px;
+    background: #fafafa;
+    border: 1px solid #ddd;
+    border-radius: 12px;
     resize: none;
-    transition: border-color 0.3s, box-shadow 0.3s;
-    font-size: 1em;
+    transition: border-color 0.3s, box-shadow 0.3s, background-color 0.3s;
 }
 
 .notes-container textarea:focus {
+    background: #fff;
     border-color: #007BFF;
     outline: none;
     box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+}
+
+.kanji-suggestions {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    margin: 4px 0 0;
+    padding: 4px 0;
+    list-style: none;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+.kanji-suggestions li {
+    padding: 6px 12px;
+    font-size: 1.1rem;
+    cursor: pointer;
+}
+
+.kanji-suggestions li:hover {
+    background: #fff5cc;
+}
+
+.form-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.form-buttons button {
+    margin: 0;
+}
+
+.form-buttons button[type="submit"] {
+    color: #fff;
+    background-color: #007BFF;
+    border-color: #0069d9;
+    box-shadow: 0 4px 0 0 #0056b3;
+}
+
+.form-buttons button[type="submit"]:hover {
+    background-color: #0069d9;
+    border-color: #0062cc;
+    box-shadow: 0 4px 0 0 #004a99;
+}
+
+.form-buttons button[type="submit"]:active {
+    background-color: #0062cc;
+    box-shadow: none;
 }
 
 #flashcard-error {
@@ -1766,22 +1884,21 @@ hr {
     display: none;
 }
 
-.form-buttons {
-    text-align: center;
-    margin-top: 18px;
-}
-
-.form-buttons button {
-    margin: 1%;
-}
-
 @media (max-width: 1068px) {
     .readings {
         flex-direction: column;
         align-items: center;
     }
+}
+
+@media (max-width: 768px) {
+    #flashcard-form {
+        width: 94%;
+        padding: 24px 18px;
+    }
+
     .vocabulary-grid {
-        margin-right: 5%;
+        grid-template-columns: 1fr;
     }
 }
 
@@ -1791,12 +1908,15 @@ hr {
         width: 100px;
         height: 100px;
     }
+
     .reading-box {
         width: 125px;
     }
+
     .readings h3 {
         left: 115px;
     }
+
     .flashcard-button {
         font-size: 12px;
     }
@@ -2721,7 +2841,6 @@ input {
     border-radius: 25px;
 }
 
-/* Cards */
 .pf-card {
     padding: 22px 24px;
     background: #fff;
@@ -3039,3 +3158,10 @@ input {
 .error-container button:hover {
     background-color: #ff3b3b;
 }
+
+
+
+
+
+
+

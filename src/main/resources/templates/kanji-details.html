@@ -146,7 +146,7 @@
         <h1>Creating Flashcard</h1>
 
         <form th:action="@{/kanji/{character}(character=${kanji.character})}"
-              th:object="${flashcardDTO}" method="post">
+            th:object="${flashcardDTO}" method="post">
 
             <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
             <input type="hidden" name="kanjiCharacter" th:value="${kanji.character}"/>
@@ -157,12 +157,23 @@
                 <p th:each="err : ${#fields.errors()}" th:text="${err}" class="create-flashcard-error"></p>
             </div>
 
+            <p class="input-hint">
+                <span>
+                    Type the word in romaji and a list will appear with kanji, hiragana and katakana options.
+                    Click one or press Enter to use the first. For long katakana sounds use a minus sign (ko-hi-),
+                    and to add another word, type a space and keep going.
+                </span>
+                <span class="hint-example">neko → 猫</span>
+                <span class="hint-example">taberu → 食べる</span>
+                <span class="hint-example">ko-hi- → コーヒー</span>
+            </p>
+
             <div class="vocabulary-grid">
                 <div class="vocab-input">
                     <label><h3>#1</h3></label>
                     <label>
                         <input type="text" th:field="*{vocabWord1}" placeholder="Word"
-                               class="character-limit hiragana-input" data-limit="8">
+                               class="character-limit jp-input" data-limit="8">
                     </label>
                     <label>
                         <input type="text" th:field="*{vocabMeaning1}" placeholder="Meaning" class="character-limit"
@@ -175,7 +186,7 @@
                     <label><h3>#2</h3></label>
                     <label>
                         <input type="text" th:field="*{vocabWord2}" placeholder="Word"
-                               class="character-limit hiragana-input" data-limit="8">
+                               class="character-limit jp-input" data-limit="8">
                     </label>
                     <label>
                         <input type="text" th:field="*{vocabMeaning2}" placeholder="Meaning" class="character-limit"
@@ -187,7 +198,7 @@
                     <label><h3>#3</h3></label>
                     <label>
                         <input type="text" th:field="*{vocabWord3}" placeholder="Word"
-                               class="character-limit hiragana-input" data-limit="8">
+                               class="character-limit jp-input" data-limit="8">
                     </label>
                     <label>
                         <input type="text" th:field="*{vocabMeaning3}" placeholder="Meaning" class="character-limit"
@@ -199,7 +210,7 @@
                     <label><h3>#4</h3></label>
                     <label>
                         <input type="text" th:field="*{vocabWord4}" placeholder="Word"
-                               class="character-limit hiragana-input" data-limit="8">
+                               class="character-limit jp-input" data-limit="8">
                     </label>
                     <label>
                         <input type="text" th:field="*{vocabMeaning4}" placeholder="Meaning" class="character-limit"
@@ -250,7 +261,6 @@
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/wanakana@5.3.1/wanakana.min.js"></script>
 <script th:src="@{/js/script.js}"></script>
 </body>
 </html>

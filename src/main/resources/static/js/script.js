@@ -181,14 +181,69 @@ function flashcardError() {
 }
 
 
-// Convert romaji to hiragana while typing in vocabulary word inputs
-document.addEventListener('DOMContentLoaded', function () {
-    if (typeof wanakana === 'undefined') return;
 
-    document.querySelectorAll('.hiragana-input').forEach(input => {
-        wanakana.bind(input, { IMEMode: 'toHiragana' });
+// Type a word in romaji, then pick the kanji / kana version from the list
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.jp-input').forEach(input => {
+        const list = document.createElement('ul');
+        list.className = 'kanji-suggestions hidden';
+        input.parentElement.style.position = 'relative';
+        input.parentElement.appendChild(list);
+
+        let timer;
+        input.addEventListener('input', () => {
+            clearTimeout(timer);
+            const match = input.value.match(/[a-z-]+$/i);
+            if (!match) {
+                list.classList.add('hidden');
+                return;
+            }
+            timer = setTimeout(() => suggest(match[0], input, list), 400);
+        });
+
+        input.addEventListener('keydown', e => {
+            if (e.key === 'Enter' && !list.classList.contains('hidden')) {
+                e.preventDefault();
+                pick(input, list, list.firstChild.textContent);
+            }
+        });
+
+        input.addEventListener('blur', () => list.classList.add('hidden'));
     });
+
+    // Replace only the romaji at the end with the chosen word
+    function pick(input, list, word) {
+        input.value = input.value.replace(/\s*[a-z-]+$/i, word);
+        list.classList.add('hidden');
+        input.dispatchEvent(new Event('input'));
+    }
+
+    // Ask Google Input Tools for Japanese versions of the romaji
+    async function suggest(text, input, list) {
+        const url = 'https://inputtools.google.com/request?itc=ja-t-i0-und&num=8&text='
+            + encodeURIComponent(text);
+        try {
+            const data = await (await fetch(url)).json();
+            const words = data[0] === 'SUCCESS' ? data[1][0][1] : [];
+            if (!input.value.endsWith(text)) return;
+
+            list.innerHTML = '';
+            words.forEach(word => {
+                const li = document.createElement('li');
+                li.textContent = word;
+                li.addEventListener('mousedown', e => {
+                    e.preventDefault();
+                    pick(input, list, word);
+                });
+                list.appendChild(li);
+            });
+            list.classList.toggle('hidden', words.length === 0);
+        } catch (e) {
+            list.classList.add('hidden');
+        }
+    }
 });
+
 
 
 // Highlights text in red when flashcard inputs character count exceeds the specified limit.
@@ -390,10 +445,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 
-
-// ---------------------------------------------------------------
-// 1) REPLACE the old "Reveal Api Key" block in script.js with this
-// ---------------------------------------------------------------
 
 // Profile: reveal / copy / regenerate API key
 document.addEventListener('DOMContentLoaded', function () {
