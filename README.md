@@ -1,10 +1,10 @@
-# Kitsuno
+﻿# Kitsuno
 
 <p align="center">
   <img src="extras/banner_repo.png" alt="Kitsuno Banner">
 </p>
 
-Kitsuno is a free platform focused on helping you learn hiragana, katakana, and kanji. With features like customizable flashcards and engaging practice games, Kitsuno makes it easy to study and retain Japanese characters at your own pace. Whether you're just starting or looking to improve, Kitsuno offers interactive tools to enhance your kana and kanji learning experience.
+Kitsuno is a free platform for learning Japanese. Study hiragana and katakana, climb the kanji grade by grade with animated stroke order, follow short grammar lessons, see words used in real example sentences and turn everything you learn into your own flashcards.
 
 ## Explore
 Explore Kitsuno and its features through the links below:
@@ -20,36 +20,43 @@ Explore Kitsuno and its features through the links below:
 
 ## About
 
-Kitsuno offers a range of useful features to help you learn and practice Japanese effectively:
+Kitsuno puts the essentials of early Japanese study in one place, with no ads and no paywall:
 
-- **Learn Kana and Kanji**: Focused resources to help you master hiragana, katakana, and kanji characters.
-- **Customizable Flashcards**: Create your own flashcards to focus on specific characters or vocabulary.
-- **Flashcard Export**: Export flashcards to CSV or Anki decks for flexible studying.
-- **Interactive Practice Games**: Engage in fun and effective games to test your knowledge and reinforce learning.
-- **Kitsuno API**: Access endpoints for kana, kanji, and flashcards to enhance your personalized learning experience.
-- **Jotoba API Integration**: Discover real-world sentences and examples that help you understand word usage in context.
-- **Completely Free**: All features, tools, and resources are free to use with no hidden costs.
+- **Hiragana and Katakana**: Full charts with audio pronunciation, mnemonics, dakuten and yōon variants and a practice mode to test yourself.
+- **Kanji by Grade**: Browse kanji grade by grade with animated, color-coded stroke order, onyomi and kunyomi readings, meanings and common vocabulary.
+- **Grammar Lessons**: Short, numbered lessons with clear rules and examples. Follow them in order, one step at a time.
+- **Vocabulary Search**: Look up a word and see it used in real example sentences, powered by the Jotoba API.
+- **Custom Flashcards**: Create a flashcard from any kanji with up to four vocabulary words and your own notes. Search your collection, flip cards to read your notes and open full details in one click.
+- **Flashcard Export**: Export your flashcards to Anki, CSV or JSON.
+- **Japanese Input Helper**: Type a word in romaji while filling in flashcard vocabulary and pick the hiragana, katakana or kanji version from a list of suggestions.
+- **Kitsuno API**: Access kana, kanji and your flashcards over a simple REST API.
+- **Completely Free**: All features, tools and resources are free to use.
 
 ## Technologies Used
 
 **Front-End Development:** HTML, CSS, JS, Thymeleaf.<br>
-**Back-End Development:** Java (Spring Boot), PostgreSQL, Python (genanki).<br>
+**Back-End Development:** Java (Spring Boot), Spring Security, PostgreSQL, Python (genanki).<br>
 **Containerization:** Docker.<br>
 **Deployment:** Render.<br>
 **API Docs:** SpringDoc OpenAPI.<br>
-**API Integration:** Jotoba API.  <br>
-**Testing:** JUnit5.
+**API Integration:** Jotoba API, Google Input Tools.
 
 # Kitsuno API
 
 ## Authorization
 
-All API requests require the use of a generated API key. You can find your API key or generate a new one in your profile tab after registering.  
-To authenticate an API request, you should provide your API key in the API-KEY header.
+All API requests require a generated API key. You can find your API key or generate a new one in your profile tab after registering.
+To authenticate an API request, provide your API key in the `API-KEY` header.
 
 | Headers       | Parameter    | Description                                        |
 | ------------- | ------------ | -------------------------------------------------- |
 | API-KEY | api_key   | **Required**. Your Kitsuno API key.               |
+
+Example request:
+
+```
+curl -H "API-KEY: your-key-here" https://kitsuno.help/api/kanji/12
+```
 
 ## Request Methods
 
@@ -57,25 +64,24 @@ To authenticate an API request, you should provide your API key in the API-KEY h
 | -------- | ------------------------------------------------------------------------ |
 | GET    | Used to retrieve a single item or a collection of items.                 |
 | POST   | Used when creating new items.                                            |
-| PUT    | Used to update one or more fields on an item.                             |
+| PUT    | Used to update one or more fields on an item.                            |
 | DELETE | Used to delete an item.                                                  |
 
 ## Endpoints
 
 | Method   | URL                                           | Description                                              | Parameters                                             |
-| -------- | --------------------------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| GET    | /api/hiragana                               | Retrieve a list of all Hiragana characters.               | - / -                                                                         |
-| GET    | /api/hiragana/{romaji}                      | Retrieve a specific Hiragana character by romaji.         | romaji (Hiragana romaji character)                                          |
-| GET    | /api/katakana                               | Retrieve a list of all Katakana characters.               | - / -                                                                         |
-| GET    | /api/katakana/{romaji}                      | Retrieve a specific Katakana character by romaji.         | romaji (Katakana romaji character)                                          |
-| GET    | /api/kanji                                  | Retrieve a list of all Kanji characters.                  | - / -                                                                         |
-| GET    | /api/kanji/{id}                             | Retrieve a specific Kanji character by ID.                | id (Kanji character ID)                                                    |
-| GET    | /api/particles                                  | Retrieve a list of all particles.                  | - / -                                                                         |
-| GET    | /api/flashcards                             | Retrieve all your flashcards.                       | - / -                                                                         |
-| GET    | /api/flashcards/{flashcardId}                | Retrieve one of your flashcards by ID.                               | flashcardId (ID of the flashcard)                                          |
-| POST   | /api/flashcards                             | Create a new flashcard.                        | Flashcard data (check API Docs)                          |
-| PUT    | /api/flashcards/{flashcardId}                | Update an existing flashcard by ID.                       | flashcardId (ID of the flashcard), Updated flashcard data (check API Docs)                 |
-| DELETE | /api/flashcards/{flashcardId}                | Delete a flashcard by ID.                                 | flashcardId (ID of the flashcard to delete)                                 |
+| -------- | --------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------ |
+| GET    | /api/hiragana                               | Retrieve a list of all Hiragana characters.              | - / -                                                  |
+| GET    | /api/hiragana/{romaji}                      | Retrieve a specific Hiragana character by romaji.        | romaji (Hiragana romaji character)                     |
+| GET    | /api/katakana                               | Retrieve a list of all Katakana characters.              | - / -                                                  |
+| GET    | /api/katakana/{romaji}                      | Retrieve a specific Katakana character by romaji.        | romaji (Katakana romaji character)                     |
+| GET    | /api/kanji                                  | Retrieve a list of all Kanji characters.                 | - / -                                                  |
+| GET    | /api/kanji/{id}                             | Retrieve a specific Kanji character by ID.               | id (Kanji character ID)                                |
+| GET    | /api/flashcards                             | Retrieve all your flashcards.                            | - / -                                                  |
+| GET    | /api/flashcards/{flashcardId}               | Retrieve one of your flashcards by ID.                   | flashcardId (ID of the flashcard)                      |
+| POST   | /api/flashcards                             | Create a new flashcard.                                  | Flashcard data (check API Docs)                        |
+| PUT    | /api/flashcards/{flashcardId}               | Update an existing flashcard by ID.                      | flashcardId (ID of the flashcard), Updated flashcard data (check API Docs) |
+| DELETE | /api/flashcards/{flashcardId}               | Delete a flashcard by ID.                                | flashcardId (ID of the flashcard to delete)            |
 
 ## HTTP Response Status Codes
 
@@ -84,12 +90,13 @@ To authenticate an API request, you should provide your API key in the API-KEY h
 | 200 | OK                      | Successful request.                                               |
 | 201 | Created                 | Successfully created a new resource.                              |
 | 400 | Bad Request             | Invalid request or request parameters.                            |
-| 401 | Unauthorized            | Unauthorized access. API key is missing or invalid.              |
+| 401 | Unauthorized            | Unauthorized access. API key is missing or invalid.               |
 | 404 | Not Found               | Resource not found.                                               |
-| 500 | Internal Server Error   | Internal server error.                                           |
+| 500 | Internal Server Error   | Internal server error.                                            |
 
 ## Examples
-Kana(hiragana & katakana) response format:<br>
+
+Kana (hiragana & katakana) response format:<br>
 
 ```
 {
@@ -107,9 +114,10 @@ Kana(hiragana & katakana) response format:<br>
 
 ```
 {
-  "id": 2,
+  "id": 12,
   "character": "日",
-  "jlpt": "N5",
+  "strokeCount": 4,
+  "grade": 1,
   "meanings": "day, sun, Japan, counter for days",
   "onyomiReadings": [
     "ニチ",
@@ -120,27 +128,27 @@ Kana(hiragana & katakana) response format:<br>
     "-び",
     "-か"
   ],
-  "onyomiVocab": [
-    "毎日 【まいにち】every day",
-    "日光 【にっこう】sunlight",
-    "翌日 【よくじつ】next day"
-  ],
-  "kunyomiVocab": [
-    "日 【ひ】day,  days",
-    "記念日 【きねんび】anniversary,  memorial day"
-  ],
-  "category": "Time",
-  "strokeCount": 4
+  "strokeOrderSvg": "https://cdn.jsdelivr.net/gh/KanjiVG/kanjivg/kanji/065e5.svg",
+  "vocab": [
+    "日[ひ]にち【date; number of days】",
+    "日[ひ]【sun, sunshine; day, date】",
+    "日[にっ]ソ【Japan & Soviet Union, Japanese-Soviet】",
+    "日給[にっきゅう]【daily wage】",
+    "平日[へいじつ]【weekday】",
+    "三日[みっか] 前[まえ]【three days ago】"
+  ]
 }
 ```
+
+Each `vocab` entry is a word with its reading in square brackets, followed by the meaning in 【 】. `strokeOrderSvg` links to the KanjiVG file for the character.
 
 <br>Flashcard response format:<br>
 
 ```
 {
-  "id": 4,
+  "id": 28,
   "kanjiCharacter": "日",
-  "kanjiJlpt": "N5",
+  "kanjiGrade": 1,
   "kanjiMeanings": "day, sun, Japan, counter for days",
   "onyomiReadings": [
     "ニチ",
@@ -160,23 +168,26 @@ Kana(hiragana & katakana) response format:<br>
 }
 ```
 
+Each `vocabulary` entry is a word followed by its meaning.
+
 ---
 ## Credits
 
-- Kana details scraped from [Wikibooks](https://en.wikibooks.org/wiki/Memorizing_the_Hiragana) and [Wikimedia](https://commons.wikimedia.org/wiki/Hiragana).
-- Kana audio pronunciation gathered from [Tofugu](https://www.tofugu.com/japanese/learn-hiragana/).
-- Kanji details sourced from [JLPT Sensei](https://jlptsensei.com/jlpt-n5-kanji-list/).
-- Images collected from Freepik: [catalyststuff](https://www.freepik.com/author/catalyststuff) and [macrovector](https://www.freepik.com/author/macrovector).
-- Icons used from [Lineicons](https://lineicons.com/).
-- [Jotoba API](https://jotoba.de/docs.html) to retrieve vocabulary/sentences by word.
-- [Swagger UI](https://swagger.io/tools/swagger-ui/) for Kitsuno API documentation.
+- **Kanji data and stroke order:** [KanjiVG](https://kanjivg.tagaini.net/), licensed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+- **Grammar lessons:** guides and rules adapted from [Yoku.bi](https://yoku.bi/).
+- **Kana details:** scraped from [Wikibooks](https://en.wikibooks.org/wiki/Memorizing_the_Hiragana) and [Wikimedia](https://commons.wikimedia.org/wiki/Hiragana) (Hiragana / Katakana).
+- **Kana audio pronunciation:** gathered from [Tofugu](https://www.tofugu.com/japanese/learn-hiragana/).
+- **Vocabulary and example sentences:** retrieved with the [Jotoba API](https://jotoba.de/docs.html).
+- **Japanese input suggestions:** provided by Google Input Tools.
+- **Icons:** [Lineicons](https://lineicons.com/).
+- **API documentation:** [Swagger UI](https://swagger.io/tools/swagger-ui/) and SpringDoc OpenAPI.
 
 ## License
 
-This project is licensed under the MIT License.
+The Kitsuno source code is licensed under the MIT License. Third-party data keeps its own license, for example KanjiVG under CC BY-SA 3.0.
 
 <br>
 
-*Master the building blocks of japanese with Kitsuno, one character at a time!*
+*Learn Japanese with Kitsuno, one character at a time!*
 
 ---
