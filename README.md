@@ -1,7 +1,7 @@
 ﻿# Kitsuno
 
 <p align="center">
-  <img src="extras/banner_repo.png" alt="Kitsuno Banner">
+  <img src="extras/banner_repo.png" alt="Kitsuno Banner" width="333">
 </p>
 
 Kitsuno is a free platform for learning Japanese. Study hiragana and katakana, climb the kanji grade by grade with animated stroke order, follow short grammar lessons, see words used in real example sentences and turn everything you learn into your own flashcards.
